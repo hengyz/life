@@ -5,6 +5,7 @@ export const R2_PREFIX = 'life';
 export const R2_FOLDERS = {
   dog: '狗狗',
   prep: '备婚',
+  trip: '自驾',
 } as const;
 
 export type R2Folder = keyof typeof R2_FOLDERS;

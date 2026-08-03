@@ -34,6 +34,14 @@ export function Home() {
               large
             />
             <ModuleEntryCard
+              icon="🚗"
+              title="自驾游"
+              description="行程规划、日程停靠与路上花销"
+              to="/trip"
+              accent="sky"
+              large
+            />
+            <ModuleEntryCard
               icon="🐾"
               title="狗狗成长"
               description="记录毛孩子的每一天"

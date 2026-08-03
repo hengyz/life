@@ -8,6 +8,12 @@ import type {
   PrepProfile,
   TimelineListResponse,
   TimelineNode,
+  Trip,
+  TripExpense,
+  TripExpenseSummary,
+  TripListItem,
+  TripOverview,
+  TripStop,
 } from './types';
 
 const API_BASE = '/api';
@@ -140,7 +146,7 @@ export function adminDeleteNode(id: number): Promise<{ success: boolean }> {
   return request(`/admin/timeline/${id}`, { method: 'DELETE' }, true);
 }
 
-export type UploadFolder = 'dog' | 'prep';
+export type UploadFolder = 'dog' | 'prep' | 'trip';
 
 export async function adminUploadImage(
   file: File,
@@ -280,6 +286,105 @@ export function adminUpdateChecklistItem(
 
 export function adminDeleteChecklistItem(id: number): Promise<{ success: boolean }> {
   return request(`/admin/prep/checklist/${id}`, { method: 'DELETE' }, true);
+}
+
+// Trip API
+export function fetchTrips(): Promise<{ trips: TripListItem[] }> {
+  return request('/trip');
+}
+
+export function fetchTripOverview(id: number): Promise<TripOverview> {
+  return request(`/trip/${id}`);
+}
+
+export function fetchTripStops(id: number): Promise<{ trip: Trip; items: TripStop[] }> {
+  return request(`/trip/${id}/stops`);
+}
+
+export function fetchTripExpenses(
+  id: number,
+): Promise<{ trip: Trip; items: TripExpense[]; summary: TripExpenseSummary }> {
+  return request(`/trip/${id}/expenses`);
+}
+
+export function adminFetchTrips(): Promise<{ trips: TripListItem[] }> {
+  return request('/admin/trip', {}, true);
+}
+
+export function adminFetchTrip(id: number): Promise<TripOverview> {
+  return request(`/admin/trip/${id}`, {}, true);
+}
+
+export function adminCreateTrip(data: Partial<Trip> & { title: string }): Promise<Trip> {
+  return request('/admin/trip', { method: 'POST', body: JSON.stringify(data) }, true);
+}
+
+export function adminUpdateTrip(id: number, data: Partial<Trip>): Promise<Trip> {
+  return request(`/admin/trip/${id}`, { method: 'PUT', body: JSON.stringify(data) }, true);
+}
+
+export function adminDeleteTrip(id: number): Promise<{ success: boolean }> {
+  return request(`/admin/trip/${id}`, { method: 'DELETE' }, true);
+}
+
+export function adminFetchTripStops(
+  tripId: number,
+): Promise<{ trip: Trip; items: TripStop[] }> {
+  return request(`/admin/trip/${tripId}/stops`, {}, true);
+}
+
+export function adminCreateTripStop(
+  tripId: number,
+  data: Partial<TripStop>,
+): Promise<TripStop> {
+  return request(
+    `/admin/trip/${tripId}/stops`,
+    { method: 'POST', body: JSON.stringify(data) },
+    true,
+  );
+}
+
+export function adminUpdateTripStop(
+  id: number,
+  data: Partial<TripStop>,
+): Promise<TripStop> {
+  return request(`/admin/trip/stops/${id}`, { method: 'PUT', body: JSON.stringify(data) }, true);
+}
+
+export function adminDeleteTripStop(id: number): Promise<{ success: boolean }> {
+  return request(`/admin/trip/stops/${id}`, { method: 'DELETE' }, true);
+}
+
+export function adminFetchTripExpenses(
+  tripId: number,
+): Promise<{ trip: Trip; items: TripExpense[]; summary: TripExpenseSummary }> {
+  return request(`/admin/trip/${tripId}/expenses`, {}, true);
+}
+
+export function adminCreateTripExpense(
+  tripId: number,
+  data: Partial<TripExpense>,
+): Promise<TripExpense> {
+  return request(
+    `/admin/trip/${tripId}/expenses`,
+    { method: 'POST', body: JSON.stringify(data) },
+    true,
+  );
+}
+
+export function adminUpdateTripExpense(
+  id: number,
+  data: Partial<TripExpense>,
+): Promise<TripExpense> {
+  return request(
+    `/admin/trip/expenses/${id}`,
+    { method: 'PUT', body: JSON.stringify(data) },
+    true,
+  );
+}
+
+export function adminDeleteTripExpense(id: number): Promise<{ success: boolean }> {
+  return request(`/admin/trip/expenses/${id}`, { method: 'DELETE' }, true);
 }
 
 export { ApiError };

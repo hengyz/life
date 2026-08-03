@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-type Accent = 'rose' | 'amber' | 'default';
+type Accent = 'rose' | 'amber' | 'sky' | 'default';
 
 interface ModuleEntryCardProps {
   icon: string;
@@ -22,6 +22,11 @@ const accentStyles: Record<Accent, { card: string; icon: string; arrow: string }
     card: 'from-warm-50/90 to-white border-warm-200/80 hover:border-warm-300',
     icon: 'bg-gradient-to-br from-warm-100 to-warm-50 text-warm-600',
     arrow: 'text-warm-500',
+  },
+  sky: {
+    card: 'from-sky-50/90 to-white border-sky-100/80 hover:border-sky-200',
+    icon: 'bg-gradient-to-br from-sky-100 to-sky-50 text-sky-600',
+    arrow: 'text-sky-500',
   },
   default: {
     card: 'from-white to-white border-warm-100 hover:border-warm-200',

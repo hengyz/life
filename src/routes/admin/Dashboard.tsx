@@ -56,6 +56,11 @@ export function AdminDashboard() {
             管理备婚规划
           </Button>
         </Link>
+        <Link to="/admin/trip">
+          <Button variant="secondary" fullWidth>
+            管理自驾游
+          </Button>
+        </Link>
       </div>
     </div>
   );

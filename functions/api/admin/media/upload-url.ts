@@ -27,7 +27,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   const folder = body.folder?.trim() || '';
   if (!isR2Folder(folder)) {
-    return errorResponse('folder 必须是 dog（狗狗）或 prep（备婚）', 400);
+    return errorResponse('folder 必须是 dog（狗狗）、prep（备婚）或 trip（自驾）', 400);
   }
 
   const safeName = body.filename.replace(/[^a-zA-Z0-9._-]/g, '_');

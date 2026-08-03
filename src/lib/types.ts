@@ -92,3 +92,65 @@ export interface PrepOverview {
   budget: { estimated: number; actual: number; paid: number; total: number };
   checklist: { completed: number; total: number };
 }
+
+export type TripStatus = 'planned' | 'ongoing' | 'completed';
+export type TripVisibility = 'public' | 'private';
+
+export interface Trip {
+  id: number;
+  title: string;
+  description: string;
+  cover_url: string;
+  start_date: string;
+  end_date: string;
+  regions: string[];
+  status: TripStatus;
+  visibility: TripVisibility;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TripStop {
+  id: number;
+  trip_id: number;
+  day_number: number;
+  stop_date: string;
+  location: string;
+  lodging: string;
+  mileage_note: string;
+  notes: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TripExpense {
+  id: number;
+  trip_id: number;
+  category: string;
+  name: string;
+  amount: number;
+  expense_date: string;
+  notes: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TripExpenseSummary {
+  total: number;
+  count: number;
+  by_category: { category: string; total: number; count: number }[];
+}
+
+export interface TripListItem extends Trip {
+  stop_count: number;
+  expense_total: number;
+}
+
+export interface TripOverview {
+  trip: Trip;
+  stop_count: number;
+  expense_summary: TripExpenseSummary;
+}
