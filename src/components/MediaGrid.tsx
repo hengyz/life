@@ -35,7 +35,7 @@ export function MediaGrid({ media, compact }: MediaGridProps) {
               className="group relative aspect-square overflow-hidden rounded-xl bg-warm-100"
             >
               <img
-                src={img.url}
+                src={img.thumbnail_url || img.url}
                 alt={img.caption || ''}
                 className="h-full w-full object-cover transition-transform group-hover:scale-105"
                 loading="lazy"

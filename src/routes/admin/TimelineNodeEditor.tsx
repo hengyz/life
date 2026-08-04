@@ -14,6 +14,7 @@ import type { MediaInput, TimelineNode } from '../../lib/types';
 interface MediaFormItem {
   type: 'image' | 'video';
   url: string;
+  thumbnail_url: string;
   caption: string;
 }
 
@@ -64,13 +65,14 @@ export function TimelineNodeEditor() {
       (node.media || []).map((m) => ({
         type: m.type,
         url: m.url,
+        thumbnail_url: m.thumbnail_url || '',
         caption: m.caption,
       })),
     );
   }
 
   function addMedia(type: 'image' | 'video') {
-    setMedia((prev) => [...prev, { type, url: '', caption: '' }]);
+    setMedia((prev) => [...prev, { type, url: '', thumbnail_url: '', caption: '' }]);
   }
 
   function updateMedia(index: number, field: keyof MediaFormItem, value: string) {
@@ -83,10 +85,17 @@ export function TimelineNodeEditor() {
     setMedia((prev) => prev.filter((_, i) => i !== index));
   }
 
-  function addImagesFromUpload(urls: string[]) {
+  function addImagesFromUpload(
+    results: { url: string; thumbnail_url: string }[],
+  ) {
     setMedia((prev) => [
       ...prev,
-      ...urls.map((url) => ({ type: 'image' as const, url, caption: '' })),
+      ...results.map((item) => ({
+        type: 'image' as const,
+        url: item.url,
+        thumbnail_url: item.thumbnail_url,
+        caption: '',
+      })),
     ]);
   }
 
@@ -118,6 +127,7 @@ export function TimelineNodeEditor() {
           (m, i): MediaInput => ({
             type: m.type,
             url: m.url.trim(),
+            thumbnail_url: m.thumbnail_url.trim() || undefined,
             caption: m.caption,
             sort_order: i,
           }),
@@ -182,7 +192,11 @@ export function TimelineNodeEditor() {
           onChange={(e) => setCoverUrl(e.target.value)}
           placeholder="https://..."
         />
-        <ImageUploadButton folder="dog" label="上传封面图" onUploaded={setCoverUrl} />
+        <ImageUploadButton
+          folder="dog"
+          label="上传封面图"
+          onUploaded={(result) => setCoverUrl(result.url)}
+        />
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-ink/80">可见性</label>
@@ -256,13 +270,44 @@ export function TimelineNodeEditor() {
                 placeholder="https://..."
               />
               {item.type === 'image' && (
-                <div className="mt-2">
-                  <ImageUploadButton
-                    folder="dog"
-                    label="上传图片"
-                    onUploaded={(url) => updateMedia(index, 'url', url)}
-                  />
-                </div>
+                <>
+                  <div className="mt-2">
+                    <Input
+                      label="缩略图 URL"
+                      value={item.thumbnail_url}
+                      onChange={(e) =>
+                        updateMedia(index, 'thumbnail_url', e.target.value)
+                      }
+                      placeholder="留空则列表使用主图"
+                    />
+                  </div>
+                  <div className="mt-2">
+                    <ImageUploadButton
+                      folder="dog"
+                      label="上传图片"
+                      onUploaded={(result) => {
+                        setMedia((prev) =>
+                          prev.map((m, i) =>
+                            i === index
+                              ? {
+                                  ...m,
+                                  url: result.url,
+                                  thumbnail_url: result.thumbnail_url,
+                                }
+                              : m,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                  {(item.thumbnail_url || item.url) && (
+                    <img
+                      src={item.thumbnail_url || item.url}
+                      alt=""
+                      className="mt-2 h-20 w-20 rounded-lg object-cover"
+                    />
+                  )}
+                </>
               )}
               <div className="mt-2">
                 <Input

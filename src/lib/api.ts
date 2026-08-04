@@ -1,4 +1,4 @@
-import { getToken } from './auth';
+import { clearToken, getToken } from './auth';
 import type {
   MediaInput,
   PetProfile,
@@ -148,65 +148,75 @@ export function adminDeleteNode(id: number): Promise<{ success: boolean }> {
 
 export type UploadFolder = 'dog' | 'prep' | 'trip';
 
+export interface UploadImageResult {
+  url: string;
+  thumbnail_url: string;
+  key: string;
+}
+
+type UploadProgressCallback = (loaded: number, total: number) => void;
+
+function uploadWithProgress<T>(
+  path: string,
+  form: FormData,
+  onProgress?: UploadProgressCallback,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    xhr.open('POST', path);
+    const token = getToken();
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded, event.total);
+    };
+
+    xhr.onerror = () => reject(new ApiError('网络错误，请检查网络后重试', 0));
+    xhr.onload = () => {
+      let body: { error?: string } = {};
+      try {
+        body = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+      } catch {
+        // ignore
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        if (xhr.status === 401) clearToken();
+        reject(new ApiError(body.error || xhr.statusText || '上传失败', xhr.status));
+        return;
+      }
+
+      resolve(body as T);
+    };
+
+    xhr.send(form);
+  });
+}
+
 export async function adminUploadImage(
   file: File,
   folder: UploadFolder,
-): Promise<{ url: string; key: string }> {
+  options: {
+    thumbnail: File;
+    capturedAt?: string;
+    onProgress?: UploadProgressCallback;
+  },
+): Promise<UploadImageResult> {
   const form = new FormData();
   form.append('file', file);
+  form.append('thumbnail', options.thumbnail);
   form.append('folder', folder);
-  form.append('capturedAt', new Date(file.lastModified).toISOString());
+  form.append(
+    'capturedAt',
+    options.capturedAt ?? new Date(file.lastModified).toISOString(),
+  );
 
-  const headers: Record<string, string> = {};
-  const token = getToken();
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-
-  const res = await fetch(`${API_BASE}/admin/media/upload`, {
-    method: 'POST',
-    headers,
-    body: form,
-  });
-
-  if (!res.ok) {
-    let message = '上传失败';
-    try {
-      const data = await res.json();
-      message = data.error || message;
-    } catch {
-      // ignore
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  return res.json();
-}
-
-export async function adminUploadImages(
-  files: File[],
-  folder: UploadFolder,
-): Promise<{ urls: string[]; failed: number }> {
-  if (files.length === 0) return { urls: [], failed: 0 };
-
-  const results = await Promise.allSettled(files.map((file) => adminUploadImage(file, folder)));
-  const urls: string[] = [];
-  let failed = 0;
-
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      urls.push(result.value.url);
-    } else {
-      failed += 1;
-    }
-  }
-
-  if (urls.length === 0 && failed > 0) {
-    const reason = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
-    throw reason.reason instanceof ApiError
-      ? reason.reason
-      : new ApiError('上传失败', 500);
-  }
-
-  return { urls, failed };
+  return uploadWithProgress<UploadImageResult>(
+    `${API_BASE}/admin/media/upload`,
+    form,
+    options.onProgress,
+  );
 }
 
 // Prep API

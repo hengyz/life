@@ -1,3 +1,7 @@
+import {
+  MAX_PHOTO_UPLOAD_BYTES,
+} from '../../upload.config';
+
 /** Object key prefix in shared R2 bucket `photos`. */
 export const R2_PREFIX = 'life';
 
@@ -10,14 +14,16 @@ export const R2_FOLDERS = {
 
 export type R2Folder = keyof typeof R2_FOLDERS;
 
-export const R2_MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
+export const R2_MAX_IMAGE_SIZE = MAX_PHOTO_UPLOAD_BYTES;
 
 export const R2_ALLOWED_IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
-  'image/gif',
 ]);
+
+export const R2_THUMBNAIL_TYPES = new Set(['image/webp', 'image/jpeg']);
+export const R2_MAX_THUMBNAIL_SIZE = 2 * 1024 * 1024;
 
 export function isR2Folder(value: string): value is R2Folder {
   return value in R2_FOLDERS;

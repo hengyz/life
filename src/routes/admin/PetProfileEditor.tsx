@@ -61,7 +61,7 @@ export function PetProfileEditor() {
         <ImageUploadButton
           folder="dog"
           label="上传头像"
-          onUploaded={(url) => update('avatar_url', url)}
+          onUploaded={(result) => update('avatar_url', result.url)}
         />
         {form.avatar_url && (
           <img
