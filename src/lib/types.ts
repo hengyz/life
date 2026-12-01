@@ -22,6 +22,19 @@ export interface TimelineMedia {
   created_at: string;
 }
 
+export interface AnniversaryNode {
+  id: number;
+  title: string;
+  event_date: string;
+  thumb_url: string;
+}
+
+export interface TimelineNeighbor {
+  id: number;
+  title: string;
+  event_date: string;
+}
+
 export interface TimelineNode {
   id: number;
   pet_id: number;
@@ -36,6 +49,8 @@ export interface TimelineNode {
   created_at: string;
   updated_at: string;
   media?: TimelineMedia[];
+  prev?: TimelineNeighbor | null;
+  next?: TimelineNeighbor | null;
 }
 
 export interface TimelineListResponse {

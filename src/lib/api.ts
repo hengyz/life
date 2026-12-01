@@ -1,5 +1,6 @@
 import { clearToken, getToken } from './auth';
 import type {
+  AnniversaryNode,
   MediaInput,
   PetProfile,
   TimelineListResponse,
@@ -62,17 +63,27 @@ export function fetchTimeline(params?: {
   order?: 'asc' | 'desc';
   limit?: number;
   cursor?: string;
+  tag?: string;
 }): Promise<TimelineListResponse> {
   const search = new URLSearchParams();
   if (params?.order) search.set('order', params.order);
   if (params?.limit) search.set('limit', String(params.limit));
   if (params?.cursor) search.set('cursor', params.cursor);
+  if (params?.tag) search.set('tag', params.tag);
   const qs = search.toString();
   return request<TimelineListResponse>(`/timeline${qs ? `?${qs}` : ''}`);
 }
 
 export function fetchTimelineNode(id: number): Promise<TimelineNode> {
   return request<TimelineNode>(`/timeline/${id}`);
+}
+
+export function fetchAnniversaries(): Promise<{ nodes: AnniversaryNode[] }> {
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate(),
+  ).padStart(2, '0')}`;
+  return request(`/timeline/anniversary?date=${date}`);
 }
 
 // Admin API

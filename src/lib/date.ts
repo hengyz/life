@@ -1,5 +1,25 @@
 export function parseDate(dateStr: string): Date | null {
   if (!dateStr) return null;
+
+  // `YYYY-MM-DD` is a calendar date, not a UTC instant. Parsing it with
+  // `new Date()` shifts it to UTC midnight (08:00 in GMT+8) and makes
+  // "陪伴天数" undercount by one during the first hours of the day.
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]) - 1;
+    const day = Number(dateOnly[3]);
+    const local = new Date(year, month, day);
+    if (
+      local.getFullYear() !== year ||
+      local.getMonth() !== month ||
+      local.getDate() !== day
+    ) {
+      return null;
+    }
+    return local;
+  }
+
   const d = new Date(dateStr);
   return isNaN(d.getTime()) ? null : d;
 }

@@ -109,6 +109,8 @@ export function TimelineNodeEditor() {
     setSaving(true);
     setError('');
 
+    const firstImageUrl = media.find((m) => m.type === 'image' && m.url.trim())?.url.trim() || '';
+
     const payload = {
       title,
       content,
@@ -118,7 +120,7 @@ export function TimelineNodeEditor() {
         .split(/[,，]/)
         .map((t) => t.trim())
         .filter(Boolean),
-      cover_url: coverUrl,
+      cover_url: coverUrl || firstImageUrl,
       visibility,
       sort_order: sortOrder,
       media: media
@@ -186,18 +188,6 @@ export function TimelineNodeEditor() {
           onChange={(e) => setTags(e.target.value)}
           placeholder="用逗号分隔，如：第一次洗澡,疫苗"
         />
-        <Input
-          label="封面图 URL"
-          value={coverUrl}
-          onChange={(e) => setCoverUrl(e.target.value)}
-          placeholder="https://..."
-        />
-        <ImageUploadButton
-          folder="dog"
-          label="上传封面图"
-          onUploaded={(result) => setCoverUrl(result.url)}
-        />
-
         <div>
           <label className="mb-1.5 block text-sm font-medium text-ink/80">可见性</label>
           <div className="flex gap-3">

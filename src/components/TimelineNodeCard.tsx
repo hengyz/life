@@ -12,7 +12,7 @@ interface TimelineNodeCardProps {
 export function TimelineNodeCard({ node, showFull, isLast }: TimelineNodeCardProps) {
   const images = node.media?.filter((m) => m.type === 'image') || [];
   const previewImage =
-    node.cover_url || images[0]?.thumbnail_url || images[0]?.url;
+    images[0]?.thumbnail_url || images[0]?.url || node.cover_url;
 
   const card = (
     <div className="relative ml-10 pb-8">

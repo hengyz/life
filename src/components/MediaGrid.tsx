@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { TimelineMedia } from '../lib/types';
+import { Lightbox } from './Lightbox';
 import { VideoPlayer } from './VideoPlayer';
 
 interface MediaGridProps {
@@ -8,7 +9,7 @@ interface MediaGridProps {
 }
 
 export function MediaGrid({ media, compact }: MediaGridProps) {
-  const [preview, setPreview] = useState<string | null>(null);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
   if (!media.length) return null;
 
@@ -27,11 +28,11 @@ export function MediaGrid({ media, compact }: MediaGridProps) {
     <div className="space-y-3">
       {images.length > 0 && (
         <div className={gridClass}>
-          {images.map((img) => (
+          {images.map((img, index) => (
             <button
               key={img.id}
               type="button"
-              onClick={() => setPreview(img.url)}
+              onClick={() => setPreviewIndex(index)}
               className="group relative aspect-square overflow-hidden rounded-xl bg-warm-100"
             >
               <img
@@ -54,26 +55,11 @@ export function MediaGrid({ media, compact }: MediaGridProps) {
         />
       ))}
 
-      {preview && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setPreview(null)}
-        >
-          <img
-            src={preview}
-            alt="预览"
-            className="max-h-full max-w-full rounded-lg object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <button
-            type="button"
-            className="absolute right-4 top-4 rounded-full bg-white/20 px-3 py-1 text-white"
-            onClick={() => setPreview(null)}
-          >
-            关闭
-          </button>
-        </div>
-      )}
+      <Lightbox
+        images={images.map((img) => ({ url: img.url, caption: img.caption }))}
+        index={previewIndex}
+        onIndexChange={setPreviewIndex}
+      />
     </div>
   );
 }

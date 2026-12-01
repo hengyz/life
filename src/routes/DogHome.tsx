@@ -3,21 +3,27 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { PageStatus } from '../components/PageStatus';
 import { Timeline } from '../components/Timeline';
-import { fetchPet, fetchTimeline } from '../lib/api';
+import { fetchAnniversaries, fetchPet, fetchTimeline } from '../lib/api';
 import { calcAge, daysBetween, formatDate } from '../lib/date';
-import type { PetProfile, TimelineNode } from '../lib/types';
+import type { AnniversaryNode, PetProfile, TimelineNode } from '../lib/types';
 
 export function DogHome() {
   const [pet, setPet] = useState<PetProfile | null>(null);
   const [nodes, setNodes] = useState<TimelineNode[]>([]);
+  const [anniversaries, setAnniversaries] = useState<AnniversaryNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([fetchPet(), fetchTimeline({ order: 'desc', limit: 5 })])
-      .then(([petData, timelineData]) => {
+    Promise.all([
+      fetchPet(),
+      fetchTimeline({ order: 'desc', limit: 5 }),
+      fetchAnniversaries().catch(() => ({ nodes: [] })),
+    ])
+      .then(([petData, timelineData, anniversaryData]) => {
         setPet(petData);
         setNodes(timelineData.nodes);
+        setAnniversaries(anniversaryData.nodes);
       })
       .catch((err) => setError(err instanceof Error ? err.message : '加载失败'))
       .finally(() => setLoading(false));
@@ -83,6 +89,41 @@ export function DogHome() {
           />
         </div>
       </div>
+
+      {anniversaries.length > 0 && (
+        <section className="mb-6 rounded-2xl bg-white p-5 shadow-card">
+          <h2 className="text-lg font-semibold text-ink">那年今天</h2>
+          <p className="mt-1 text-xs text-ink/40">往年的今天，它也在你身边</p>
+          <div className="mt-3 space-y-2">
+            {anniversaries.map((item) => (
+              <Link
+                key={item.id}
+                to={`/dog/timeline/${item.id}`}
+                className="flex items-center gap-3 rounded-xl bg-warm-50 p-2"
+              >
+                {item.thumb_url ? (
+                  <img
+                    src={item.thumb_url}
+                    alt=""
+                    className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white text-xl">
+                    🐾
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {item.title}
+                  </span>
+                  <span className="block text-xs text-ink/40">{item.event_date}</span>
+                </span>
+                <span className="text-warm-600">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-ink">成长时间轴</h2>
