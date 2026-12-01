@@ -60,7 +60,13 @@ export function TimelineNodeCard({ node, showFull, isLast }: TimelineNodeCardPro
           </div>
         )}
 
-        {previewImage && !showFull && (
+        {!showFull && images.length > 0 && (
+          <div className="mt-3" onClick={(event) => event.stopPropagation()}>
+            <MediaGrid compact limit={3} media={images} />
+          </div>
+        )}
+
+        {!showFull && images.length === 0 && previewImage && (
           <div className="mt-3 overflow-hidden rounded-xl">
             <img
               src={previewImage}

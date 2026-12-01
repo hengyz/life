@@ -6,21 +6,24 @@ import { VideoPlayer } from './VideoPlayer';
 interface MediaGridProps {
   media: TimelineMedia[];
   compact?: boolean;
+  limit?: number;
 }
 
-export function MediaGrid({ media, compact }: MediaGridProps) {
+export function MediaGrid({ media, compact, limit }: MediaGridProps) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
   if (!media.length) return null;
 
   const images = media.filter((m) => m.type === 'image');
   const videos = media.filter((m) => m.type === 'video');
+  const visibleImages = limit ? images.slice(0, limit) : images;
+  const hiddenCount = images.length - visibleImages.length;
 
   const gridClass = compact
     ? 'grid grid-cols-3 gap-1.5'
-    : images.length === 1
+    : visibleImages.length === 1
       ? 'grid grid-cols-1'
-      : images.length === 2
+      : visibleImages.length === 2
         ? 'grid grid-cols-2 gap-2'
         : 'grid grid-cols-3 gap-2';
 
@@ -28,7 +31,7 @@ export function MediaGrid({ media, compact }: MediaGridProps) {
     <div className="space-y-3">
       {images.length > 0 && (
         <div className={gridClass}>
-          {images.map((img, index) => (
+          {visibleImages.map((img, index) => (
             <button
               key={img.id}
               type="button"
@@ -41,6 +44,11 @@ export function MediaGrid({ media, compact }: MediaGridProps) {
                 className="h-full w-full object-cover transition-transform group-hover:scale-105"
                 loading="lazy"
               />
+              {index === visibleImages.length - 1 && hiddenCount > 0 && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base font-semibold text-white">
+                  +{hiddenCount}
+                </span>
+              )}
             </button>
           ))}
         </div>
