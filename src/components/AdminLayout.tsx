@@ -25,7 +25,6 @@ export function AdminLayout() {
           <NavLink to="/admin/dashboard">概览</NavLink>
           <NavLink to="/admin/pet">狗狗信息</NavLink>
           <NavLink to="/admin/timeline">时间轴</NavLink>
-          <NavLink to="/admin/prep">备婚规划</NavLink>
           <NavLink to="/admin/trip">自驾游</NavLink>
         </nav>
       </header>

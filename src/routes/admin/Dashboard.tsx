@@ -51,11 +51,6 @@ export function AdminDashboard() {
             管理时间轴
           </Button>
         </Link>
-        <Link to="/admin/prep">
-          <Button variant="secondary" fullWidth>
-            管理备婚规划
-          </Button>
-        </Link>
         <Link to="/admin/trip">
           <Button variant="secondary" fullWidth>
             管理自驾游

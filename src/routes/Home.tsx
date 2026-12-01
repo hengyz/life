@@ -26,14 +26,6 @@ export function Home() {
           </p>
           <div className="space-y-4">
             <ModuleEntryCard
-              icon="💍"
-              title="备婚规划"
-              description="婚礼前的计划安排与预算管理"
-              to="/prep"
-              accent="rose"
-              large
-            />
-            <ModuleEntryCard
               icon="🚗"
               title="自驾游"
               description="行程规划、日程停靠与路上花销"

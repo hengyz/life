@@ -1,3 +1,7 @@
 /gy-admin      /admin           301
 /gy-admin/*    /admin/:splat    301
+/prep          /                301
+/prep/*        /                301
+/admin/prep    /admin/dashboard 301
+/admin/prep/*  /admin/dashboard 301
 /*             /index.html      200

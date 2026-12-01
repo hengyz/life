@@ -1,7 +1,19 @@
-import { formatMoney, groupByCategory } from './prep';
 import type { TripStatus } from './types';
 
-export { formatMoney, groupByCategory };
+export function formatMoney(amount: number): string {
+  return `¥${amount.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
+
+export function groupByCategory<T extends { category: string }>(items: T[]): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const item of items) {
+    const key = item.category || '未分类';
+    const list = map.get(key) || [];
+    list.push(item);
+    map.set(key, list);
+  }
+  return map;
+}
 
 export const TRIP_STATUS_LABELS: Record<TripStatus, string> = {
   planned: '计划中',

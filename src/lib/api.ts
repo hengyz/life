@@ -2,10 +2,6 @@ import { clearToken, getToken } from './auth';
 import type {
   MediaInput,
   PetProfile,
-  PrepBudgetItem,
-  PrepChecklistItem,
-  PrepOverview,
-  PrepProfile,
   TimelineListResponse,
   TimelineNode,
   Trip,
@@ -146,7 +142,7 @@ export function adminDeleteNode(id: number): Promise<{ success: boolean }> {
   return request(`/admin/timeline/${id}`, { method: 'DELETE' }, true);
 }
 
-export type UploadFolder = 'dog' | 'prep' | 'trip';
+export type UploadFolder = 'dog' | 'trip';
 
 export interface UploadImageResult {
   url: string;
@@ -217,85 +213,6 @@ export async function adminUploadImage(
     form,
     options.onProgress,
   );
-}
-
-// Prep API
-export function fetchPrepOverview(): Promise<PrepOverview> {
-  return request<PrepOverview>('/prep');
-}
-
-export function fetchPrepBudget(): Promise<{ items: PrepBudgetItem[] }> {
-  return request('/prep/budget');
-}
-
-export function fetchPrepChecklist(): Promise<{ items: PrepChecklistItem[] }> {
-  return request('/prep/checklist');
-}
-
-export function adminFetchPrep(): Promise<PrepProfile> {
-  return request<PrepProfile>('/admin/prep', {}, true);
-}
-
-export function adminUpdatePrep(data: Partial<PrepProfile>): Promise<PrepProfile> {
-  return request<PrepProfile>('/admin/prep', { method: 'PUT', body: JSON.stringify(data) }, true);
-}
-
-export function adminFetchPrepBudget(): Promise<{ items: PrepBudgetItem[] }> {
-  return request('/admin/prep/budget', {}, true);
-}
-
-export function adminCreateBudgetItem(
-  data: Partial<PrepBudgetItem>,
-): Promise<PrepBudgetItem> {
-  return request<PrepBudgetItem>(
-    '/admin/prep/budget',
-    { method: 'POST', body: JSON.stringify(data) },
-    true,
-  );
-}
-
-export function adminUpdateBudgetItem(
-  id: number,
-  data: Partial<PrepBudgetItem>,
-): Promise<PrepBudgetItem> {
-  return request<PrepBudgetItem>(
-    `/admin/prep/budget/${id}`,
-    { method: 'PUT', body: JSON.stringify(data) },
-    true,
-  );
-}
-
-export function adminDeleteBudgetItem(id: number): Promise<{ success: boolean }> {
-  return request(`/admin/prep/budget/${id}`, { method: 'DELETE' }, true);
-}
-
-export function adminFetchPrepChecklist(): Promise<{ items: PrepChecklistItem[] }> {
-  return request('/admin/prep/checklist', {}, true);
-}
-
-export function adminCreateChecklistItem(
-  data: Partial<PrepChecklistItem>,
-): Promise<PrepChecklistItem> {
-  return request<PrepChecklistItem>(
-    '/admin/prep/checklist',
-    { method: 'POST', body: JSON.stringify(data) },
-    true,
-  );
-}
-
-export function adminUpdateChecklistItem(
-  id: number,
-  data: Partial<PrepChecklistItem>,
-): Promise<PrepChecklistItem> {
-  return request<PrepChecklistItem>(
-    `/admin/prep/checklist/${id}`,
-    { method: 'PUT', body: JSON.stringify(data) },
-    true,
-  );
-}
-
-export function adminDeleteChecklistItem(id: number): Promise<{ success: boolean }> {
-  return request(`/admin/prep/checklist/${id}`, { method: 'DELETE' }, true);
 }
 
 // Trip API

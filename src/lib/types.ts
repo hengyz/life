@@ -52,47 +52,6 @@ export interface MediaInput {
   sort_order?: number;
 }
 
-export interface PrepProfile {
-  id: number;
-  title: string;
-  wedding_date: string;
-  total_budget: number;
-  description: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PrepBudgetItem {
-  id: number;
-  category: string;
-  name: string;
-  estimated_amount: number;
-  actual_amount: number;
-  status: 'planned' | 'paid' | 'cancelled';
-  notes: string;
-  sort_order: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PrepChecklistItem {
-  id: number;
-  category: string;
-  title: string;
-  due_date: string;
-  completed: boolean;
-  notes: string;
-  sort_order: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PrepOverview {
-  profile: PrepProfile;
-  budget: { estimated: number; actual: number; paid: number; total: number };
-  checklist: { completed: number; total: number };
-}
-
 export type TripStatus = 'planned' | 'ongoing' | 'completed';
 export type TripVisibility = 'public' | 'private';
 
